@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Jurnal | SLR Analytics{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="section-label">LITERATURE DATABASE</span>
+        <h2>Data Jurnal</h2>
+        <p>
+            Pengelolaan dan penelusuran metadata jurnal hasil crawling.
+        </p>
+    </div>
+
+    <div class="date-label">JOURNAL DATABASE</div>
+</div>
+
+<!-- STATISTIK -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon icon-blue">▤</div>
+        <div class="stat-label">Total Metadata</div>
+        <div class="stat-value">{{ statistik.total }}</div>
+        <div class="stat-description">Seluruh metadata jurnal</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-green">⌕</div>
+        <div class="stat-label">Hasil Pencarian</div>
+        <div class="stat-value">{{ statistik.ditampilkan }}</div>
+        <div class="stat-description">Data sesuai filter</div>
+    </div>
+
+</div>
+
+<!-- FILTER -->
+
+<div class="section-header">
+    <span class="section-label">SEARCH & FILTER</span>
+    <h4>Pencarian Metadata Jurnal</h4>
+</div>
+
+<div class="table-container filter-container">
+
+    <form method="GET" action="{{ url_for('data_jurnal') }}">
+
+        <div class="filter-grid">
+
+            <div class="filter-field">
+                <label for="q">Kata Kunci</label>
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    class="form-control"
+                    placeholder="Cari judul, penulis, jurnal, DOI..."
+                    value="{{ filter_q }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="tahun">Tahun Publikasi</label>
+                <select id="tahun" name="tahun" class="form-select">
+                    <option value="">Semua Tahun</option>
+
+                    {% for t in daftar_tahun %}
+                    <option
+                        value="{{ t }}"
+                        {% if filter_tahun == t %}selected{% endif %}
+                    >
+                        {{ t }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="sumber">Sumber</label>
+                <select id="sumber" name="sumber" class="form-select">
+                    <option value="">Semua Sumber</option>
+
+                    {% for s in daftar_sumber %}
+                    <option
+                        value="{{ s }}"
+                        {% if filter_sumber == s %}selected{% endif %}
+                    >
+                        {{ s }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-search">
+                Cari Data
+            </button>
+
+            <a
+                href="{{ url_for('data_jurnal') }}"
+                class="btn btn-reset"
+            >
+                Reset Filter
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- TABEL -->
+
+<div class="section-header">
+    <span class="section-label">JOURNAL RECORDS</span>
+    <h4>Daftar Metadata Jurnal</h4>
+    <p>
+        Menampilkan {{ statistik.ditampilkan }} dari
+        {{ statistik.total }} metadata.
+    </p>
+</div>
+
+<div class="table-container">
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Judul Jurnal</th>
+                    <th>Penulis</th>
+                    <th>Tahun</th>
+                    <th>Nama Jurnal</th>
+                    <th>Sumber</th>
+                    <th>DOI</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in tabel %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="reference-title">
+                        <strong>{{ row.title }}</strong>
+                    </td>
+                    <td>{{ row.authors }}</td>
+                    <td>{{ row.year }}</td>
+                    <td>{{ row.journal }}</td>
+                    <td>
+                        <span class="community-badge">
+                            {{ row.source }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if row.doi %}
+                            <a
+                                href="https://doi.org/{{ row.doi }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Lihat DOI
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Tidak tersedia</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">
+                        Tidak ada data yang sesuai dengan pencarian.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

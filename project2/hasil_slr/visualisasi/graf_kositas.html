@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Visualisasi Graf Ko-Sitasi</title>
+
+    <!-- Cytoscape.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.4/cytoscape.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #263238;
+        }
+
+        header {
+            background: #183b32;
+            color: white;
+            padding: 20px 25px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 23px;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 13px;
+            color: #d5e4dd;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 9px;
+            padding: 17px;
+            box-shadow: 0 2px 8px #0000000c;
+        }
+
+        .stat-card span {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .stat-card h2 {
+            margin: 8px 0 0;
+            color: #183b32;
+            font-size: 25px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 15px;
+        }
+
+        .graph-card,
+        .info-card {
+            background: white;
+            border-radius: 9px;
+            box-shadow: 0 2px 8px #0000000c;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            padding: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        button {
+            border: none;
+            background: #245c49;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #183b32;
+        }
+
+        #cy {
+            width: 100%;
+            height: 680px;
+            background: #fbfcfd;
+        }
+
+        .info-card {
+            padding: 18px;
+            align-self: start;
+        }
+
+        .info-card h3 {
+            margin-top: 0;
+            color: #183b32;
+        }
+
+        .info-card p {
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-top: 17px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .legend {
+            padding: 14px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 12px;
+        }
+
+        .legend span {
+            margin-right: 14px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        #status {
+            padding: 10px 15px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        @media (max-width: 850px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            #cy {
+                height: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Visualisasi Graf Ko-Sitasi</h1>
+    <p>
+        Integrasi Computer Vision dan Internet of Things
+        dalam Sistem Sortir Kematangan Tomat Menggunakan YOLOv11
+    </p>
+</header>
+
+<div class="container">
+
+    <!-- Statistik -->
+    <section class="statistics">
+
+        <div class="stat-card">
+            <span>Total Node</span>
+            <h2 id="totalNode">-</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Edge</span>
+            <h2 id="totalEdge">-</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Komunitas</span>
+            <h2 id="totalCommunity">-</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Metode Pengelompokan</span>
+            <h2 style="font-size:19px">Louvain</h2>
+        </div>
+
+    </section>
+
+    <!-- Area Graf -->
+    <section class="workspace">
+
+        <div class="graph-card">
+
+            <div class="toolbar">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Cari judul atau DOI referensi..."
+                >
+
+                <button onclick="cariNode()">Cari</button>
+
+                <button onclick="resetGraf()">Reset</button>
+
+                <button onclick="fitGraf()">Fit</button>
+
+            </div>
+
+            <div id="cy"></div>
+
+            <div class="legend">
+                <strong>Keterangan:</strong>
+                <span>Ukuran node = Weighted Degree</span>
+                <span>Ketebalan garis = Bobot Ko-Sitasi</span>
+                <span>Warna = Komunitas Louvain</span>
+            </div>
+
+            <div id="status">Memuat data graf...</div>
+
+        </div>
+
+        <!-- Panel Informasi -->
+        <aside class="info-card">
+
+            <h3>Informasi Referensi</h3>
+
+            <p id="infoAwal">
+                Klik salah satu node pada graf untuk melihat
+                informasi referensi.
+            </p>
+
+            <div class="info-label">Referensi</div>
+            <p id="referenceText">-</p>
+
+            <div class="info-label">DOI</div>
+            <p id="doi">-</p>
+
+            <div class="info-label">Tahun</div>
+            <div class="info-value" id="year">-</div>
+
+            <div class="info-label">Frekuensi Sitasi</div>
+            <div class="info-value" id="frequency">-</div>
+
+            <div class="info-label">Degree</div>
+            <div class="info-value" id="degree">-</div>
+
+            <div class="info-label">Weighted Degree</div>
+            <div class="info-value" id="weightedDegree">-</div>
+
+            <div class="info-label">Komunitas</div>
+            <div class="info-value" id="community">-</div>
+
+        </aside>
+
+    </section>
+
+</div>
+
+<script>
+
+let cy;
+let dataGraf;
+
+// Palet warna komunitas
+const palette = [
+    "#e76f51", "#2878b5", "#2a9d8f", "#e9c46a",
+    "#8e6bbd", "#ef8a62", "#4c956c", "#d65db1",
+    "#577590", "#f4a261", "#6c757d", "#43aa8b",
+    "#bc6c25", "#9b5de5", "#00a8a8", "#e63946",
+    "#4361ee", "#588157", "#f72585", "#7f5539"
+];
+
+function warnaKomunitas(community) {
+    return palette[
+        Math.abs(Number(community)) % palette.length
+    ];
+}
+
+async function muatGraf() {
+
+    try {
+
+        const response = await fetch("graf_kositas_500.json");
+
+        if (!response.ok) {
+            throw new Error("File JSON tidak ditemukan.");
+        }
+
+        dataGraf = await response.json();
+
+        const nodes = dataGraf.elements.filter(
+            item => !item.data.source
+        );
+
+        const edges = dataGraf.elements.filter(
+            item => item.data.source
+        );
+
+        const communities = new Set(
+            nodes.map(item => item.data.community)
+        );
+
+        document.getElementById("totalNode").textContent =
+            nodes.length.toLocaleString("id-ID");
+
+        document.getElementById("totalEdge").textContent =
+            edges.length.toLocaleString("id-ID");
+
+        document.getElementById("totalCommunity").textContent =
+            communities.size;
+
+        document.getElementById("status").textContent =
+            "Data berhasil dimuat. Menyiapkan jaringan graf...";
+
+        buatGraf(dataGraf.elements);
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Gagal memuat data: " + error.message;
+
+        console.error(error);
+
+    }
+
+}
+
+function buatGraf(elements) {
+
+    const nodes = elements.filter(
+        item => !item.data.source
+    );
+
+    const minWeight = Math.min(
+        ...nodes.map(n => n.data.weighted_degree)
+    );
+
+    const maxWeight = Math.max(
+        ...nodes.map(n => n.data.weighted_degree)
+    );
+
+    cy = cytoscape({
+
+        container: document.getElementById("cy"),
+
+        elements: elements,
+
+        style: [
+
+            {
+                selector: "node",
+                style: {
+                    "label": "data(label)",
+                    "width": `mapData(weighted_degree, ${minWeight}, ${maxWeight}, 18, 48)`,
+                    "height": `mapData(weighted_degree, ${minWeight}, ${maxWeight}, 18, 48)`,
+                    "background-color": function(ele) {
+                        return warnaKomunitas(ele.data("community"));
+                    },
+                    "border-width": 1,
+                    "border-color": "#ffffff",
+                    "font-size": 7,
+                    "color": "#263238",
+                    "text-wrap": "wrap",
+                    "text-max-width": 100
+                }
+            },
+
+            {
+                selector: "edge",
+                style: {
+                    "width": "mapData(weight, 1, 3, 1, 4)",
+                    "line-color": "#aeb8c2",
+                    "curve-style": "haystack",
+                    "opacity": 0.35
+                }
+            },
+
+            {
+                selector: "node:selected",
+                style: {
+                    "border-width": 4,
+                    "border-color": "#111827",
+                    "background-opacity": 1
+                }
+            },
+
+            {
+                selector: "node.highlight",
+                style: {
+                    "border-width": 4,
+                    "border-color": "#111827"
+                }
+            }
+
+        ],
+
+        layout: {
+            name: "cose",
+            animate: false,
+            randomize: true,
+            nodeRepulsion: 5000,
+            idealEdgeLength: 45,
+            gravity: 0.25,
+            numIter: 500
+        },
+
+        minZoom: 0.05,
+        maxZoom: 3
+    });
+
+    // Klik node
+    cy.on("tap", "node", function(event) {
+
+        const node = event.target;
+        const d = node.data();
+
+        document.getElementById("infoAwal").textContent =
+            "Informasi node yang dipilih:";
+
+        document.getElementById("referenceText").textContent =
+            d.reference_text || "-";
+
+        document.getElementById("doi").textContent =
+            d.doi || "-";
+
+        document.getElementById("year").textContent =
+            d.year ?? "-";
+
+        document.getElementById("frequency").textContent =
+            d.citation_frequency;
+
+        document.getElementById("degree").textContent =
+            d.degree;
+
+        document.getElementById("weightedDegree").textContent =
+            Number(d.weighted_degree).toFixed(2);
+
+        document.getElementById("community").textContent =
+            "Komunitas " + d.community;
+
+    });
+
+    document.getElementById("status").textContent =
+        "Graf berhasil ditampilkan: " +
+        nodes.length + " node dan " +
+        (elements.length - nodes.length) + " edge.";
+
+    // Legenda warna komunitas
+    buatLegenda(nodes);
+
+}
+
+function buatLegenda(nodes) {
+
+    const communities = [
+        ...new Set(nodes.map(n => n.data.community))
+    ].sort((a, b) => a - b);
+
+    const legend = document.createElement("div");
+
+    legend.style.padding = "12px 15px";
+    legend.style.borderTop = "1px solid #e5e7eb";
+    legend.style.display = "flex";
+    legend.style.flexWrap = "wrap";
+    legend.style.gap = "12px";
+    legend.style.fontSize = "11px";
+
+    communities.forEach(community => {
+
+        const item = document.createElement("span");
+
+        const dot = document.createElement("span");
+
+        dot.className = "dot";
+        dot.style.background = warnaKomunitas(community);
+
+        item.appendChild(dot);
+        item.appendChild(
+            document.createTextNode("Komunitas " + community)
+        );
+
+        legend.appendChild(item);
+
+    });
+
+    document.querySelector(".graph-card").appendChild(legend);
+
+}
+
+function cariNode() {
+
+    if (!cy) return;
+
+    const keyword = document
+        .getElementById("searchInput")
+        .value.toLowerCase()
+        .trim();
+
+    if (!keyword) return;
+
+    const node = cy.nodes().filter(ele => {
+
+        const reference = (
+            ele.data("reference_text") || ""
+        ).toLowerCase();
+
+        const doi = (
+            ele.data("doi") || ""
+        ).toLowerCase();
+
+        return reference.includes(keyword) ||
+               doi.includes(keyword);
+
+    }).first();
+
+    if (node.length) {
+
+        cy.elements().removeClass("highlight");
+
+        node.addClass("highlight");
+
+        cy.animate({
+            center: { eles: node },
+            zoom: 1.5
+        }, {
+            duration: 500
+        });
+
+        node.select();
+
+    } else {
+
+        alert("Referensi tidak ditemukan.");
+
+    }
+
+}
+
+function resetGraf() {
+
+    if (!cy) return;
+
+    cy.elements().unselect();
+    cy.elements().removeClass("highlight");
+
+    document.getElementById("searchInput").value = "";
+
+    cy.animate({
+        fit: {
+            eles: cy.elements(),
+            padding: 40
+        }
+    }, {
+        duration: 500
+    });
+
+}
+
+function fitGraf() {
+
+    if (!cy) return;
+
+    cy.fit(cy.elements(), 40);
+
+}
+
+// Enter untuk pencarian
+document.getElementById("searchInput")
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            cariNode();
+        }
+
+    });
+
+muatGraf();
+
+</script>
+
+</body>
+</html>

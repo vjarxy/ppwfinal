@@ -1,0 +1,171 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analisis Ko-Sitasi{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Analisis Ko-Sitasi</h1>
+        <p>
+            Analisis struktur jaringan, hubungan antarreferensi,
+            dan pengelompokan komunitas berdasarkan hasil ko-sitasi.
+        </p>
+    </div>
+</div>
+
+<!-- Ringkasan Statistik -->
+<div class="graph-info-grid">
+
+    <div class="graph-info-card">
+        <span>Total Node</span>
+        <strong id="totalNode">-</strong>
+        <small>Referensi jurnal</small>
+    </div>
+
+    <div class="graph-info-card">
+        <span>Total Edge</span>
+        <strong id="totalEdge">-</strong>
+        <small>Hubungan ko-sitasi</small>
+    </div>
+
+    <div class="graph-info-card">
+        <span>Jumlah Komunitas</span>
+        <strong id="totalCommunity">-</strong>
+        <small>Hasil deteksi komunitas</small>
+    </div>
+
+    <div class="graph-info-card">
+        <span>Modularity</span>
+        <strong id="modularity">-</strong>
+        <small>Kualitas struktur komunitas</small>
+    </div>
+
+</div>
+
+<!-- Informasi Jaringan -->
+<div class="content-card">
+    <h2>Karakteristik Jaringan</h2>
+
+    <div class="graph-info-grid">
+
+        <div class="graph-info-card">
+            <span>Rata-rata Degree</span>
+            <strong id="averageDegree">-</strong>
+        </div>
+
+        <div class="graph-info-card">
+            <span>Rata-rata Weighted Degree</span>
+            <strong id="averageWeightedDegree">-</strong>
+        </div>
+
+        <div class="graph-info-card">
+            <span>Bobot Ko-Sitasi Tertinggi</span>
+            <strong id="highestWeight">-</strong>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Grafik Distribusi Komunitas -->
+<div class="content-card">
+    <h2>Distribusi Referensi per Komunitas</h2>
+    <p>
+        Menampilkan 10 komunitas dengan jumlah referensi terbanyak
+        berdasarkan hasil analisis jaringan ko-sitasi.
+    </p>
+
+    <div style="position: relative; height: 380px;">
+        <canvas id="communityChart"></canvas>
+    </div>
+</div>
+
+<!-- Grafik Referensi Paling Berpengaruh -->
+<div class="content-card">
+    <h2>Referensi Paling Berpengaruh</h2>
+    <p>
+        Menampilkan 10 referensi dengan nilai degree tertinggi
+        dalam jaringan ko-sitasi.
+    </p>
+
+    <div style="position: relative; height: 420px;">
+        <canvas id="referenceChart"></canvas>
+    </div>
+</div>
+
+
+<!-- Tabel Komunitas -->
+<div class="content-card">
+    <h2>Hasil Deteksi Komunitas</h2>
+
+    <p>
+        Tabel berikut menampilkan jumlah referensi dan karakteristik
+        setiap komunitas yang terbentuk dalam jaringan ko-sitasi.
+    </p>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Komunitas</th>
+                    <th>Jumlah Referensi</th>
+                    <th>Jumlah Edge Internal</th>
+                    <th>Rata-rata Frekuensi Sitasi</th>
+                    <th>Referensi Teratas</th>
+                </tr>
+            </thead>
+
+            <tbody id="communityTable">
+                <tr>
+                    <td colspan="5">Memuat data...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Referensi Teratas -->
+<div class="content-card">
+    <h2>Referensi Paling Berpengaruh</h2>
+
+    <p>
+        Daftar referensi dengan nilai degree tertinggi dalam jaringan.
+    </p>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Referensi</th>
+                    <th>Tahun</th>
+                    <th>Frekuensi Sitasi</th>
+                    <th>Degree</th>
+                    <th>Komunitas</th>
+                </tr>
+            </thead>
+
+            <tbody id="topReferenceTable">
+                <tr>
+                    <td colspan="6">Memuat data...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="content-card">
+    <h2>Interpretasi Hasil Analisis</h2>
+    <div id="analysisInterpretation">
+        <p>Memuat interpretasi hasil analisis...</p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/analisis.js') }}"></script>
+{% endblock %}

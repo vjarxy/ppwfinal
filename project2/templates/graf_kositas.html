@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+
+{% block title %}Graf Ko-Sitasi{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Graf Ko-Sitasi</h1>
+        <p>Visualisasi hubungan ko-sitasi antarreferensi jurnal.</p>
+    </div>
+</div>
+
+<!-- Informasi graf -->
+<div class="graph-info-grid">
+    <div class="graph-info-card">
+        <span>Total Node</span>
+        <strong>500</strong>
+        <small>Referensi jurnal</small>
+    </div>
+
+    <div class="graph-info-card">
+        <span>Total Edge</span>
+        <strong>20.769</strong>
+        <small>Hubungan ko-sitasi</small>
+    </div>
+
+    <div class="graph-info-card">
+        <span>Status Graf</span>
+        <strong id="graphLoadStatus">Belum Dimuat</strong>
+        <small id="graphStatus">Graf belum ditampilkan</small>
+    </div>
+</div>
+
+<!-- Area kontrol -->
+<div class="content-card">
+
+    <div class="graph-toolbar">
+        <input
+            type="text"
+            id="searchNode"
+            placeholder="Cari judul referensi atau DOI..."
+        >
+
+        <button id="btnSearch">Cari</button>
+        <button id="btnFit" disabled>Fit Graf</button>
+    </div>
+
+    <div id="searchResults"></div>
+
+    <!-- Tampilan awal sebelum graf dimuat -->
+    <div id="graphPlaceholder">
+
+        <div class="graph-placeholder-content">
+            <div class="graph-placeholder-icon">◎</div>
+
+            <h3>Visualisasi Graf Ko-Sitasi</h3>
+
+            <p>
+                Graf berisi 500 referensi dan 20.769 hubungan ko-sitasi.
+                Untuk mengurangi beban browser, visualisasi tidak
+                dimuat secara otomatis.
+            </p>
+
+            <button id="btnLoadGraph">
+                Lihat Semua Graph
+            </button>
+
+            <small>
+                Klik tombol untuk mulai memuat visualisasi graf.
+            </small>
+        </div>
+
+    </div>
+
+    <!-- Area Cytoscape -->
+    <div id="cy" style="display: none;"></div>
+
+</div>
+
+<!-- Detail referensi -->
+<div class="content-card">
+    <h3>Detail Referensi</h3>
+
+    <div id="nodeDetail">
+        Pilih tombol Lihat Semua Graph untuk memulai visualisasi.
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+<script src="{{ url_for('static', filename='js/graf_kositas.js') }}"></script>
+{% endblock %}

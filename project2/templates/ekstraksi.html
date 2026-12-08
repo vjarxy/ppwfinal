@@ -1,0 +1,163 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ekstraksi Referensi | SLR Analytics{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="section-label">REFERENCE EXTRACTION</span>
+        <h2>Ekstraksi Referensi</h2>
+        <p>
+            Ringkasan proses ekstraksi referensi dari dokumen PDF
+            menggunakan pemrosesan teks.
+        </p>
+    </div>
+
+    <div class="date-label">EXTRACTION SUMMARY</div>
+</div>
+
+
+<!-- STATISTIK UTAMA -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon icon-blue">▤</div>
+        <div class="stat-label">Total PDF Diproses</div>
+        <div class="stat-value">{{ statistik.total_pdf }}</div>
+        <div class="stat-description">Dokumen PDF dalam ringkasan ekstraksi</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-green">✓</div>
+        <div class="stat-label">PDF dengan Referensi</div>
+        <div class="stat-value">{{ statistik.pdf_berhasil }}</div>
+        <div class="stat-description">PDF yang terdeteksi memiliki referensi</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-purple">▧</div>
+        <div class="stat-label">Total Referensi Mentah</div>
+        <div class="stat-value">
+            {{ "{:,}".format(statistik.total_referensi).replace(",", ".") }}
+        </div>
+        <div class="stat-description">Baris hasil ekstraksi awal</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-orange">◎</div>
+        <div class="stat-label">Referensi dengan DOI</div>
+        <div class="stat-value">
+            {{ "{:,}".format(statistik.total_doi).replace(",", ".") }}
+        </div>
+        <div class="stat-description">Baris dengan DOI terdeteksi</div>
+    </div>
+
+</div>
+
+
+<!-- INFORMASI TAMBAHAN -->
+
+<div class="section-header">
+    <span class="section-label">EXTRACTION DETAILS</span>
+    <h4>Informasi Hasil Ekstraksi</h4>
+</div>
+
+<div class="network-grid">
+
+    <div class="network-card">
+        <span>Referensi dengan Tahun</span>
+        <h3>{{ "{:,}".format(statistik.total_tahun).replace(",", ".") }}</h3>
+        <small>Memiliki informasi tahun publikasi</small>
+    </div>
+
+    <div class="network-card">
+        <span>Hasil Normalisasi</span>
+        <h3>{{ "{:,}".format(statistik.total_normalisasi).replace(",", ".") }}</h3>
+        <small>Baris referensi setelah normalisasi</small>
+    </div>
+
+    <div class="network-card">
+        <span>Referensi Unik</span>
+        <h3>{{ "{:,}".format(statistik.total_unik).replace(",", ".") }}</h3>
+        <small>Hasil deduplikasi</small>
+    </div>
+
+</div>
+
+
+<!-- TABEL EKSTRAKSI -->
+
+<div class="section-header">
+    <span class="section-label">EXTRACTION RECORDS</span>
+    <h4>Ringkasan Ekstraksi per PDF</h4>
+    <p>
+        Data berdasarkan file ringkasan_ekstraksi.csv.
+    </p>
+</div>
+
+<div class="table-container">
+
+    <div class="table-responsive">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama PDF</th>
+                    <th>Jumlah Referensi</th>
+                    <th>Status</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in tabel %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <strong>{{ row.source_pdf }}</strong>
+                    </td>
+
+                    <td>{{ row.jumlah_referensi }}</td>
+
+                    <td>
+                        {% if row.jumlah_referensi|int > 0 %}
+                            <span class="status-label status-success">
+                                Memiliki Referensi
+                            </span>
+                        {% else %}
+                            <span class="status-label status-warning">
+                                Tidak Ditemukan
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ row.keterangan }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        Data ekstraksi belum tersedia.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

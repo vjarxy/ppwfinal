@@ -1,0 +1,40 @@
+{
+  "tahun_mulai": 2016,
+  "tahun_akhir": 2026,
+  "scopus": "TITLE-ABS-KEY((tomato OR fruit) AND (ripeness OR maturity) AND (\"computer vision\" OR YOLO)) AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)",
+  "wos": "TS=((tomato OR fruit) AND (ripeness OR maturity) AND (\"computer vision\" OR YOLO))",
+  "sciencedirect": [
+    {
+      "title": "tomato OR tomatoes OR \"tomato ripeness\" OR \"tomato maturity\"",
+      "qs": "(\"ripeness detection\" OR \"maturity classification\" OR \"tomato grading\" OR \"tomato sorting\")"
+    },
+    {
+      "title": "\"fruit ripeness\" OR \"fruit maturity\" OR \"fruit quality\" OR \"fruit grading\"",
+      "qs": "(\"computer vision\" OR \"image processing\" OR \"deep learning\" OR CNN)"
+    },
+    {
+      "title": "\"computer vision\" OR \"machine vision\" OR \"image processing\"",
+      "qs": "(tomato OR fruit OR agriculture) AND (\"object detection\" OR classification OR grading)"
+    },
+    {
+      "title": "YOLO OR YOLOv5 OR YOLOv8 OR YOLOv11",
+      "qs": "(tomato OR fruit OR agricultural) AND (detection OR classification OR ripeness)"
+    },
+    {
+      "title": "\"Internet of Things\" OR IoT OR \"smart agriculture\"",
+      "qs": "(tomato OR fruit OR farming OR agriculture) AND (monitoring OR automation OR sorting)"
+    },
+    {
+      "title": "\"automatic sorting\" OR \"automated sorting\" OR \"sorting system\" OR \"sorting machine\"",
+      "qs": "(fruit OR tomato OR agricultural) AND (\"image processing\" OR \"computer vision\" OR IoT)"
+    },
+    {
+      "title": "\"deep learning\" OR \"machine learning\" OR \"convolutional neural network\"",
+      "qs": "(fruit OR tomato) AND (ripeness OR maturity OR grading OR classification)"
+    },
+    {
+      "title": "ESP32 OR \"Raspberry Pi\" OR Arduino OR \"embedded system\"",
+      "qs": "(fruit OR tomato OR agriculture) AND (sorting OR detection OR automation)"
+    }
+  ]
+}

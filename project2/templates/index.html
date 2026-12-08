@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SLR Analytics{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="section-label">OVERVIEW</span>
+        <h2>Dashboard</h2>
+        <p>
+            Ringkasan hasil pengumpulan jurnal, ekstraksi referensi,
+            dan analisis jaringan ko-sitasi.
+        </p>
+    </div>
+
+    <div class="date-label">
+        DATA PENELITIAN
+    </div>
+</div>
+
+
+<!-- KARTU STATISTIK -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon icon-blue">▤</div>
+        <div class="stat-label">Total Metadata Jurnal</div>
+        <div class="stat-value">
+            {{ "{:,}".format(statistik.total_jurnal).replace(",", ".") }}
+        </div>
+        <div class="stat-description">
+            Data hasil penggabungan sumber
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-purple">▧</div>
+        <div class="stat-label">PDF Diekstraksi</div>
+        <div class="stat-value">
+            {{ "{:,}".format(statistik.total_pdf_diekstraksi).replace(",", ".") }}
+        </div>
+        <div class="stat-description">
+            Dokumen yang diproses
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-green">▤</div>
+        <div class="stat-label">Total Referensi</div>
+        <div class="stat-value">
+            {{ "{:,}".format(statistik.total_referensi).replace(",", ".") }}
+        </div>
+        <div class="stat-description">
+            Referensi hasil ekstraksi
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-orange">◎</div>
+        <div class="stat-label">Node Ko-Sitasi</div>
+        <div class="stat-value">
+            {{ "{:,}".format(statistik.total_node).replace(",", ".") }}
+        </div>
+        <div class="stat-description">
+            Referensi dalam jaringan
+        </div>
+    </div>
+
+</div>
+
+
+<!-- RINGKASAN GRAF -->
+<div class="section-header">
+    <div>
+        <span class="section-label">NETWORK ANALYSIS</span>
+        <h4>Ringkasan Jaringan Ko-Sitasi</h4>
+    </div>
+</div>
+
+<div class="network-grid">
+
+    <div class="network-card">
+        <span>Total Edge</span>
+        <h3>{{ "{:,}".format(statistik.total_edge).replace(",", ".") }}</h3>
+        <small>Hubungan ko-sitasi antarreferensi</small>
+    </div>
+
+    <div class="network-card">
+        <span>Jumlah Komunitas</span>
+        <h3>{{ statistik.total_komunitas }}</h3>
+        <small>Hasil deteksi komunitas Louvain</small>
+    </div>
+
+    <div class="network-card">
+        <span>Modularity</span>
+        <h3>{{ "%.4f"|format(statistik.modularity) }}</h3>
+        <small>Nilai struktur komunitas jaringan</small>
+    </div>
+
+    <div class="network-card">
+        <span>Total Data PDF</span>
+        <h3>{{ "{:,}".format(statistik.total_data_pdf).replace(",", ".") }}</h3>
+        <small>Baris dalam daftar PDF</small>
+    </div>
+
+</div>
+
+
+<!-- KOMUNITAS TERATAS -->
+<div class="section-header mt-5">
+    <div>
+        <span class="section-label">COMMUNITY DETECTION</span>
+        <h4>Komunitas dengan Referensi Terbanyak</h4>
+        <p>Lima komunitas dengan jumlah referensi paling besar.</p>
+    </div>
+</div>
+
+<div class="table-container">
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Komunitas</th>
+                    <th>Jumlah Referensi</th>
+                    <th>Referensi Teratas</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for komunitas in komunitas_teratas %}
+                <tr>
+                    <td>
+                        <span class="community-badge">
+                            {{ komunitas.community }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ "{:,}".format(komunitas.jumlah_referensi|int).replace(",", ".") }}
+                        </strong>
+                    </td>
+
+                    <td class="reference-title">
+                        {{ komunitas.referensi_teratas }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        Data komunitas belum tersedia.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

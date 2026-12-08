@@ -1,0 +1,168 @@
+
+{% extends "base.html" %}
+
+{% block title %}Web Crawling | SLR Analytics{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="section-label">DATA COLLECTION</span>
+        <h2>Web Crawling</h2>
+        <p>
+            Informasi pengumpulan metadata jurnal dan status pengunduhan PDF.
+        </p>
+    </div>
+
+    <div class="date-label">CRAWLING SUMMARY</div>
+</div>
+
+<!-- STATISTIK -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon icon-blue">▤</div>
+        <div class="stat-label">Total Metadata</div>
+        <div class="stat-value">{{ statistik.total }}</div>
+        <div class="stat-description">Metadata hasil crawling</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-green">✓</div>
+        <div class="stat-label">PDF Tersimpan</div>
+        <div class="stat-value">{{ statistik.tersimpan }}</div>
+        <div class="stat-description">PDF berhasil diunduh</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-orange">↓</div>
+        <div class="stat-label">Perlu Manual</div>
+        <div class="stat-value">{{ statistik.manual }}</div>
+        <div class="stat-description">PDF belum tersedia secara lokal</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon icon-purple">◎</div>
+        <div class="stat-label">Sumber Data</div>
+        <div class="stat-value">{{ statistik.jumlah_sumber }}</div>
+        <div class="stat-description">Sumber metadata yang ditemukan</div>
+    </div>
+
+</div>
+
+<!-- STATUS -->
+
+<div class="section-header">
+    <span class="section-label">DOWNLOAD STATUS</span>
+    <h4>Distribusi Status PDF</h4>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Status PDF</th>
+                    <th>Jumlah</th>
+                    <th>Persentase</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for status, jumlah in status_pdf.items() %}
+                <tr>
+                    <td>{{ status }}</td>
+                    <td><strong>{{ jumlah }}</strong></td>
+                    <td>
+                        {{ "%.2f"|format(jumlah / statistik.total * 100 if statistik.total else 0) }}%
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SUMBER -->
+
+<div class="section-header">
+    <span class="section-label">DATA SOURCES</span>
+    <h4>Distribusi Sumber Metadata</h4>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Sumber</th>
+                    <th>Jumlah Metadata</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for nama, jumlah in sumber.items() %}
+                <tr>
+                    <td>{{ nama }}</td>
+                    <td>{{ jumlah }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TABEL DATA -->
+
+<div class="section-header">
+    <span class="section-label">CRAWLING RECORDS</span>
+    <h4>Data Hasil Crawling</h4>
+    <p>Daftar metadata jurnal berdasarkan hasil pengumpulan data.</p>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Judul</th>
+                    <th>Tahun</th>
+                    <th>Jurnal</th>
+                    <th>Status PDF</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in tabel %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="reference-title">{{ row.title }}</td>
+                    <td>{{ row.year }}</td>
+                    <td>{{ row.journal }}</td>
+                    <td>
+                        {% if row.status_pdf == "Tersimpan" %}
+                            <span class="status-label status-success">
+                                Tersimpan
+                            </span>
+                        {% else %}
+                            <span class="status-label status-warning">
+                                {{ row.status_pdf }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">
+                        Data belum tersedia.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

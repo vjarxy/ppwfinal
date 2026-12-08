@@ -1,0 +1,76 @@
+﻿
+services:
+  # =========================================
+  # PORTAL UTAMA
+  # =========================================
+  portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: portal
+    container_name: portal-utama
+    ports:
+      - "8000:8000"
+    environment:
+      PROJECT1_URL: "${PROJECT1_URL:-http://localhost:3000/}"
+      PROJECT2_URL: "${PROJECT2_URL:-http://localhost:5000}"
+    depends_on:
+      - project1-frontend
+      - project2
+    restart: unless-stopped
+
+  # =========================================
+  # BACKEND PROJECT 1 - FASTAPI
+  # =========================================
+  project1-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: project1-backend
+    container_name: project1-backend
+    env_file:
+      - path: ./project1/backend/.env
+        required: true
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  # =========================================
+  # FRONTEND PROJECT 1 - REACT + NGINX
+  # =========================================
+  project1-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: project1-frontend
+    container_name: project1-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      project1-backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # =========================================
+  # PROJECT 2 - FLASK ANALISIS KO-SITASI
+  # =========================================
+  project2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: project2
+    container_name: project2-kositas
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
